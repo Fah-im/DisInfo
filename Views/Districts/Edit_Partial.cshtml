@@ -1,0 +1,144 @@
+﻿@model DisInfo.Models.District
+
+@{
+    ViewBag.Title = "Edit_Partial";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
+<div class="card shadow p-4">
+    <div class="card-header bg-warning text-white">
+        <h4><i class="bi bi-pencil-square"></i> Edit District</h4>
+    </div>
+
+    <div class="card-body">
+        @using (Html.BeginForm("Edit", "Districts", FormMethod.Post, new { id = "MyForm", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.Id)
+
+            <div class="mb-3">
+                @Html.LabelFor(model => model.DisName, new { @class = "form-label" })
+                @Html.EditorFor(model => model.DisName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.DisName, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(model => model.TotalPopulation, new { @class = "form-label" })
+                @Html.EditorFor(model => model.TotalPopulation, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.TotalPopulation, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(model => model.CreateDate, new { @class = "form-label" })
+                @Html.EditorFor(model => model.CreateDate, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.CreateDate, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-check mb-3">
+                @Html.EditorFor(model => model.IsCapital, new { htmlAttributes = new { @class = "form-check-input" } })
+                @Html.LabelFor(model => model.IsCapital, new { @class = "form-check-label" })
+                @Html.ValidationMessageFor(model => model.IsCapital, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(model => model.ImageUrl, new { @class = "form-label" })
+                <br />
+                <img src="@Model.ImageUrl" width="100" height="100" class="mb-2" />
+                <input type="file" name="File" class="form-control" />
+            </div>
+
+            <hr />
+            <h5>Thana Details</h5>
+            <table class="table table-bordered" id="thanaTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Thana Name</th>
+                        <th>Thana Location</th>
+                        <th style="width: 50px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="thanaBody">
+                    @{
+                        int index = 0;
+                        foreach (var thanaItem in Model.Thanas)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Thanas[@index].Id" value="@thanaItem.Id" />
+                                    <input type="text" name="Thanas[@index].ThaName" value="@thanaItem.ThaName" class="form-control" />
+                                </td>
+                                <td>
+                                    <input type="text" name="Thanas[@index].ThaLocation" value="@thanaItem.ThaLocation" class="form-control" />
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-thana"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                </tbody>
+            </table>
+
+            <button type="button" class="btn btn-success mb-3" id="addThana"><i class="bi bi-plus-lg"></i> Add Thana</button>
+
+            <div class="mt-4">
+                <input type="button" id="btn_submit" value="Save" class="btn btn-primary" />
+                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-outline-secondary ms-2" })
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    let thanaIndex = @Model.Thanas.Count;
+
+    // Add new thana row
+    $("#addThana").click(function () {
+        const row = `
+            <tr>
+                <td>
+                    <input type="hidden" name="Thanas[${thanaIndex}].Id" value="0" />
+                    <input type="text" name="Thanas[${thanaIndex}].ThaName" class="form-control" placeholder="Thana Name" />
+                </td>
+                <td>
+                    <input type="text" name="Thanas[${thanaIndex}].ThaLocation" class="form-control" placeholder="Thana Location" />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-thana"><i class="bi bi-trash"></i></button>
+                </td>
+            </tr>`;
+        $("#thanaBody").append(row);
+        thanaIndex++;
+    });
+
+    // Remove thana row
+    $(document).on("click", ".remove-thana", function () {
+        $(this).closest("tr").remove();
+    });
+
+    // Ajax form submit
+    $("#btn_submit").click(function (e) {
+        e.preventDefault();
+        var rawForm = $("#MyForm")[0];
+        var formdata = new FormData(rawForm);
+
+        $.ajax({
+            url: "/Districts/Edit",
+            type: "POST",
+            data: formdata,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                console.log("Saved successfully");
+                // Optionally show message or redirect
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", error);
+            }
+        });
+    });
+</script>

@@ -1,0 +1,72 @@
+﻿@model IEnumerable<DisInfo.Models.District>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2 class="mb-4">District List</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create", null, new { @class = "btn btn-primary mb-3" })
+</p>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.DisName)</th>
+            <th>@Html.DisplayNameFor(model => model.TotalPopulation)</th>
+            <th>@Html.DisplayNameFor(model => model.CreateDate)</th>
+            <th>@Html.DisplayNameFor(model => model.IsCapital)</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DisName</td>
+                <td>@item.TotalPopulation</td>
+                <td>@item.CreateDate.ToShortDateString()</td>
+                <td>@item.IsCapital</td>
+                <td><img src="@item.ImageUrl" height="60" width="60" /></td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = item.Id }, new { @class = "btn btn-warning btn-sm" }) |
+                    @Html.ActionLink("Delete", "Delete", new { id = item.Id }, new { @class = "btn btn-danger btn-sm" })
+                    <button class="btn btn-info btn-sm toggle-thana"><i class="bi bi-eye"></i> View Thanas</button>
+                </td>
+            </tr>
+            <tr class="thana-details" style="display: none;">
+                <td colspan="6">
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>Thana Name</th>
+                                <th>Thana Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var thana in item.Thanas)
+                            {
+                                <tr>
+                                    <td>@thana.ThaName</td>
+                                    <td>@thana.ThaLocation</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".toggle-thana", function () {
+            var row = $(this).closest("tr").next(".thana-details");
+            row.toggle();
+            $(this).find("i").toggleClass("bi-eye bi-eye-slash");
+        });
+    </script>
+}
